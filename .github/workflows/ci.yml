@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, dev]
+  pull_request:
+    branches: [main, master, dev]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test source
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+          cache: true
+
+      - name: Test release installer
+        run: bash tests/install-release.sh
+
+      - name: Test default build
+        run: go test -mod=readonly ./...
+
+      - name: Test release build tags
+        run: go test -mod=readonly -tags='with_quic with_utls with_wireguard with_acme with_clash_api' ./...
+
+      - name: Vet release build tags
+        run: go vet -mod=readonly -tags='with_quic with_utls with_wireguard with_acme with_clash_api' ./...

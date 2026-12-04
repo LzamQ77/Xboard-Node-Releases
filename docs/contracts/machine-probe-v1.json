@@ -1,0 +1,790 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xboard.local/contracts/machine-probe-v1.json",
+  "title": "Xboard machine probe v1",
+  "$defs": {
+    "Task": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "type": "string", "enum": ["icmp", "tcp", "http"] },
+        "target": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "port": {
+          "anyOf": [{ "type": "integer", "minimum": 1, "maximum": 65535 }, { "type": "null" }]
+        },
+        "enabled": { "type": "boolean" },
+        "interval_seconds": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 3600
+        },
+        "timeout_ms": { "type": "integer", "minimum": 250, "maximum": 10000 },
+        "packet_count": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "expected_status": {
+          "anyOf": [{ "type": "integer", "minimum": 200, "maximum": 599 }, { "type": "null" }]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "target",
+        "port",
+        "enabled",
+        "interval_seconds",
+        "timeout_ms",
+        "packet_count",
+        "expected_status"
+      ]
+    },
+    "Config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "revision": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "interval_seconds": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 300
+        },
+        "process_names": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.+-]+$"
+          },
+          "maxItems": 16
+        },
+        "tasks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Task" },
+          "maxItems": 16
+        },
+        "alert_after_failures": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "recovery_after_successes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "latency_threshold_ms": {
+          "anyOf": [{ "type": "number", "minimum": 1, "maximum": 60000 }, { "type": "null" }]
+        },
+        "loss_threshold_pct": { "type": "number", "minimum": 0, "maximum": 100 }
+      },
+      "required": [
+        "enabled",
+        "revision",
+        "interval_seconds",
+        "process_names",
+        "tasks",
+        "alert_after_failures",
+        "recovery_after_successes",
+        "latency_threshold_ms",
+        "loss_threshold_pct"
+      ]
+    },
+    "ConfigSave": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "machine_id": { "type": "integer", "minimum": 1 },
+        "expected_revision": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "enabled": { "type": "boolean" },
+        "interval_seconds": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 300
+        },
+        "process_names": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.+-]+$"
+          },
+          "maxItems": 16
+        },
+        "tasks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Task" },
+          "maxItems": 16
+        },
+        "alert_after_failures": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "recovery_after_successes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "latency_threshold_ms": {
+          "anyOf": [{ "type": "number", "minimum": 1, "maximum": 60000 }, { "type": "null" }]
+        },
+        "loss_threshold_pct": { "type": "number", "minimum": 0, "maximum": 100 }
+      },
+      "required": [
+        "machine_id",
+        "expected_revision",
+        "enabled",
+        "interval_seconds",
+        "process_names",
+        "tasks",
+        "alert_after_failures",
+        "recovery_after_successes",
+        "latency_threshold_ms",
+        "loss_threshold_pct"
+      ]
+    },
+    "System": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "os": { "type": "string", "maxLength": 32 },
+        "arch": { "type": "string", "maxLength": 32 },
+        "uptime_seconds": {
+          "anyOf": [
+            { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+            { "type": "null" }
+          ]
+        },
+        "cpu_cores": {
+          "anyOf": [{ "type": "integer", "minimum": 1, "maximum": 65536 }, { "type": "null" }]
+        }
+      },
+      "required": ["os", "arch", "uptime_seconds", "cpu_cores"]
+    },
+    "Memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "used_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "swap_total_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "swap_used_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": ["total_bytes", "used_bytes", "swap_total_bytes", "swap_used_bytes"]
+    },
+    "Load": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "one": { "type": "number", "minimum": 0 },
+        "five": { "type": "number", "minimum": 0 },
+        "fifteen": { "type": "number", "minimum": 0 }
+      },
+      "required": ["one", "five", "fifteen"]
+    },
+    "Disk": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mountpoint": { "type": "string", "maxLength": 256 },
+        "filesystem": { "type": "string", "maxLength": 64 },
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "used_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": ["mountpoint", "filesystem", "total_bytes", "used_bytes"]
+    },
+    "DiskIO": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "maxLength": 128 },
+        "read_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "write_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "read_bytes_per_second": { "type": ["number", "null"], "minimum": 0 },
+        "write_bytes_per_second": { "type": ["number", "null"], "minimum": 0 }
+      },
+      "required": [
+        "name",
+        "read_bytes",
+        "write_bytes",
+        "read_bytes_per_second",
+        "write_bytes_per_second"
+      ]
+    },
+    "Network": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rx_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "tx_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rx_bytes_per_second": { "type": ["number", "null"], "minimum": 0 },
+        "tx_bytes_per_second": { "type": ["number", "null"], "minimum": 0 }
+      },
+      "required": ["rx_bytes", "tx_bytes", "rx_bytes_per_second", "tx_bytes_per_second"]
+    },
+    "Interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "maxLength": 64 },
+        "included_in_totals": { "type": "boolean" },
+        "rx_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "tx_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rx_bytes_per_second": { "type": ["number", "null"], "minimum": 0 },
+        "tx_bytes_per_second": { "type": ["number", "null"], "minimum": 0 }
+      },
+      "required": [
+        "name",
+        "included_in_totals",
+        "rx_bytes",
+        "tx_bytes",
+        "rx_bytes_per_second",
+        "tx_bytes_per_second"
+      ]
+    },
+    "Process": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "maxLength": 64 },
+        "pid": {
+          "anyOf": [{ "type": "integer", "minimum": 1, "maximum": 2147483647 }, { "type": "null" }]
+        },
+        "instances": { "type": "integer", "minimum": 0, "maximum": 65536 },
+        "status": {
+          "type": "string",
+          "enum": ["running", "missing", "unknown"]
+        },
+        "cpu_percent": {
+          "anyOf": [{ "type": "number", "minimum": 0, "maximum": 6553600 }, { "type": "null" }]
+        },
+        "rss_bytes": {
+          "anyOf": [
+            { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": ["name", "pid", "instances", "status", "cpu_percent", "rss_bytes"]
+    },
+    "Capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "type": "string",
+          "enum": ["supported", "unsupported", "permission_denied", "error"]
+        },
+        "disks": {
+          "type": "string",
+          "enum": ["supported", "unsupported", "permission_denied", "error"]
+        },
+        "disk_io": {
+          "type": "string",
+          "enum": ["supported", "unsupported", "permission_denied", "error"]
+        },
+        "interfaces": {
+          "type": "string",
+          "enum": ["supported", "unsupported", "permission_denied", "error"]
+        },
+        "processes": {
+          "type": "string",
+          "enum": ["supported", "unsupported", "permission_denied", "error"]
+        },
+        "icmp": {
+          "type": "string",
+          "enum": ["supported", "unsupported", "permission_denied", "error"]
+        },
+        "tcp": {
+          "type": "string",
+          "enum": ["supported", "unsupported", "permission_denied", "error"]
+        },
+        "http": {
+          "type": "string",
+          "enum": ["supported", "unsupported", "permission_denied", "error"]
+        }
+      },
+      "required": ["host", "disks", "disk_io", "interfaces", "processes", "icmp", "tcp", "http"]
+    },
+    "CollectionError": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "section": { "type": "string", "maxLength": 32 },
+        "code": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["section", "code"]
+    },
+    "HostSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sample_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+        "sampled_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "system": { "$ref": "#/$defs/System" },
+        "cpu_percent": {
+          "anyOf": [{ "type": "number", "minimum": 0, "maximum": 100 }, { "type": "null" }]
+        },
+        "cpu_per_core": {
+          "type": "array",
+          "items": {
+            "anyOf": [{ "type": "number", "minimum": 0, "maximum": 100 }, { "type": "null" }]
+          },
+          "maxItems": 256
+        },
+        "memory": {
+          "anyOf": [{ "$ref": "#/$defs/Memory" }, { "type": "null" }]
+        },
+        "load": { "anyOf": [{ "$ref": "#/$defs/Load" }, { "type": "null" }] },
+        "network": {
+          "anyOf": [{ "$ref": "#/$defs/Network" }, { "type": "null" }]
+        },
+        "disks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Disk" },
+          "maxItems": 32
+        },
+        "disk_io": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DiskIO" },
+          "maxItems": 32
+        },
+        "interfaces": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Interface" },
+          "maxItems": 64
+        },
+        "processes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Process" },
+          "maxItems": 17
+        },
+        "capabilities": { "$ref": "#/$defs/Capabilities" },
+        "errors": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CollectionError" },
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "sample_id",
+        "sampled_at",
+        "system",
+        "cpu_percent",
+        "cpu_per_core",
+        "memory",
+        "load",
+        "network",
+        "disks",
+        "disk_io",
+        "interfaces",
+        "processes",
+        "capabilities",
+        "errors"
+      ]
+    },
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "checked_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "type": "string",
+          "enum": ["up", "down", "unsupported", "error"]
+        },
+        "latency_ms": {
+          "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60000 }, { "type": "null" }]
+        },
+        "packet_loss_pct": {
+          "anyOf": [{ "type": "number", "minimum": 0, "maximum": 100 }, { "type": "null" }]
+        },
+        "packets_sent": {
+          "anyOf": [{ "type": "integer", "minimum": 0, "maximum": 5 }, { "type": "null" }]
+        },
+        "packets_received": {
+          "anyOf": [{ "type": "integer", "minimum": 0, "maximum": 5 }, { "type": "null" }]
+        },
+        "http_status": {
+          "anyOf": [{ "type": "integer", "minimum": 100, "maximum": 599 }, { "type": "null" }]
+        },
+        "error_code": {
+          "anyOf": [{ "type": "string", "maxLength": 64 }, { "type": "null" }]
+        }
+      },
+      "required": [
+        "result_id",
+        "task_id",
+        "checked_at",
+        "status",
+        "latency_ms",
+        "packet_loss_pct",
+        "packets_sent",
+        "packets_received",
+        "http_status",
+        "error_code"
+      ]
+    },
+    "Report": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "type": "integer", "const": 1 },
+        "config_revision": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "host": {
+          "anyOf": [{ "$ref": "#/$defs/HostSnapshot" }, { "type": "null" }]
+        },
+        "results": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Result" },
+          "maxItems": 32
+        }
+      },
+      "required": ["schema_version", "config_revision", "host", "results"]
+    },
+    "TargetView": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "task": { "$ref": "#/$defs/Task" },
+        "latest": {
+          "anyOf": [{ "$ref": "#/$defs/Result" }, { "type": "null" }]
+        },
+        "received_at": {
+          "anyOf": [
+            { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+            { "type": "null" }
+          ]
+        },
+        "freshness": {
+          "type": "string",
+          "enum": ["fresh", "stale", "unknown", "unsupported", "disabled"]
+        }
+      },
+      "required": ["task", "latest", "received_at", "freshness"]
+    },
+    "Alert": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "task_name": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["firing", "resolved"] },
+        "reason": { "type": "string", "maxLength": 64 },
+        "failures": { "type": "integer", "minimum": 0 },
+        "opened_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "resolved_at": {
+          "anyOf": [
+            { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+            { "type": "null" }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "task_id",
+        "task_name",
+        "status",
+        "reason",
+        "failures",
+        "opened_at",
+        "resolved_at"
+      ]
+    },
+    "Overview": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "config": { "$ref": "#/$defs/Config" },
+        "supported": { "type": "boolean" },
+        "freshness": {
+          "type": "string",
+          "enum": ["fresh", "stale", "unknown", "unsupported", "disabled"]
+        },
+        "received_at": {
+          "anyOf": [
+            { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+            { "type": "null" }
+          ]
+        },
+        "host": {
+          "anyOf": [{ "$ref": "#/$defs/HostSnapshot" }, { "type": "null" }]
+        },
+        "targets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TargetView" },
+          "maxItems": 16
+        },
+        "alerts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Alert" },
+          "maxItems": 50
+        }
+      },
+      "required": ["config", "supported", "freshness", "received_at", "host", "targets", "alerts"]
+    },
+    "HostPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "received_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sampled_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "cpu_percent": {
+          "anyOf": [{ "type": "number", "minimum": 0, "maximum": 100 }, { "type": "null" }]
+        },
+        "memory_total_bytes": {
+          "anyOf": [
+            { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+            { "type": "null" }
+          ]
+        },
+        "memory_used_bytes": {
+          "anyOf": [
+            { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+            { "type": "null" }
+          ]
+        },
+        "load_one": { "type": ["number", "null"], "minimum": 0 },
+        "rx_bytes_per_second": { "type": ["number", "null"], "minimum": 0 },
+        "tx_bytes_per_second": { "type": ["number", "null"], "minimum": 0 }
+      },
+      "required": [
+        "received_at",
+        "sampled_at",
+        "cpu_percent",
+        "memory_total_bytes",
+        "memory_used_bytes",
+        "load_one",
+        "rx_bytes_per_second",
+        "tx_bytes_per_second"
+      ]
+    },
+    "ResultPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+        "task_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "checked_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "status": {
+          "type": "string",
+          "enum": ["up", "down", "unsupported", "error"]
+        },
+        "latency_ms": {
+          "anyOf": [{ "type": "number", "minimum": 0, "maximum": 60000 }, { "type": "null" }]
+        },
+        "packet_loss_pct": {
+          "anyOf": [{ "type": "number", "minimum": 0, "maximum": 100 }, { "type": "null" }]
+        },
+        "packets_sent": {
+          "anyOf": [{ "type": "integer", "minimum": 0, "maximum": 5 }, { "type": "null" }]
+        },
+        "packets_received": {
+          "anyOf": [{ "type": "integer", "minimum": 0, "maximum": 5 }, { "type": "null" }]
+        },
+        "http_status": {
+          "anyOf": [{ "type": "integer", "minimum": 100, "maximum": 599 }, { "type": "null" }]
+        },
+        "error_code": {
+          "anyOf": [{ "type": "string", "maxLength": 64 }, { "type": "null" }]
+        },
+        "received_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "result_id",
+        "task_id",
+        "checked_at",
+        "status",
+        "latency_ms",
+        "packet_loss_pct",
+        "packets_sent",
+        "packets_received",
+        "http_status",
+        "error_code",
+        "received_at"
+      ]
+    },
+    "History": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/HostPoint" },
+          "maxItems": 1440
+        },
+        "results": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ResultPoint" },
+          "maxItems": 1440
+        }
+      },
+      "required": ["host", "results"]
+    }
+  },
+  "x-api": {
+    "machine_config": {
+      "method": "POST",
+      "path": "/api/v2/server/machine/probe/config",
+      "auth": "machine_id and token",
+      "response": "{data:Config}"
+    },
+    "machine_report": {
+      "method": "POST",
+      "path": "/api/v2/server/machine/probe/report",
+      "auth": "machine_id and token merged into Report",
+      "request": "Report",
+      "response": "{data:true}"
+    },
+    "admin_config": {
+      "method": "GET",
+      "path": "server/machine/probe/config",
+      "query": "machine_id",
+      "response": "{data:Config}"
+    },
+    "admin_save": {
+      "method": "POST",
+      "path": "server/machine/probe/save",
+      "request": "ConfigSave",
+      "response": "{data:Config}"
+    },
+    "admin_overview": {
+      "method": "GET",
+      "path": "server/machine/probe/overview",
+      "query": "machine_id",
+      "response": "{data:Overview}"
+    },
+    "admin_history": {
+      "method": "GET",
+      "path": "server/machine/probe/history",
+      "query": "machine_id, hours=1|6|24, optional task_id; no task_id returns host only",
+      "response": "{data:History}"
+    }
+  },
+  "x-semantics": {
+    "defaults": {
+      "enabled": true,
+      "interval_seconds": 60,
+      "process_names": [],
+      "tasks": [],
+      "alert_after_failures": 3,
+      "recovery_after_successes": 1,
+      "latency_threshold_ms": 1000,
+      "loss_threshold_pct": 50
+    },
+    "timestamps": "Unix seconds. received_at is server-authoritative freshness; sampled_at/checked_at are agent time. New reports require sample/checked timestamps within server now +/-600 seconds; expired cached reports reject422 without advancing freshness/counters. ID dedup retention24h plus this acceptance window prevents unchanged old replay after pruning. Probe requests never advance legacy machine last_seen_at or load_status timestamps.",
+    "revisions": "SHA256 of normalized full configuration excluding revision. ConfigSave uses expected_revision; reject stale edits 409. Reports with obsolete config_revision reject409; result task ids must belong to current enabled config. Full overview host snapshots, network result history and alert state use the current configuration generation. Scalar host history spans configuration generations for the same machine within the requested server-time range.",
+    "target_validation": "TCP and ICMP require one hostname/IP (DNS labels<=63, total<=253), never URL/CIDR/range. TCP requires port and expected_status=null. ICMP port/expected_status=null and packet_count1..5. HTTP has port=null, expected_status200..599, http/https URL without userinfo/query/fragment/space/control, explicit URL port1..65535; no redirect/body/credentials. Non-ICMP packet_count=1.",
+    "limits": "16 tasks, max4 network workers, max10s per whole task, ICMP1..5 packets. Host sample independent from network; network work and probe API failure must never block main heartbeat.",
+    "identity": "sample_id and result_id random128bit lowerhex generated only for a new sample/result; retained snapshots reuse IDs; client retries same IDs.",
+    "history": "Keep 24h with indexed bounded pruning. Host history returns the newest 1440 real scalar samples for the same machine across configuration generations. Selected task results return the newest 1440 real samples from the current configuration generation; no task returns host only. Both arrays are ordered by received_at then id. The requested 24h range does not guarantee full 24h coverage when more than 1440 samples exist; do not interpolate, aggregate or fill missing values with zero.",
+    "alerts": "Panel-local persistent firing/resolved events; no external messages sent by implementation/test. Down/error, latency>=enabled threshold or ICMP loss>0 and loss>=threshold count as failed; unsupported does not count, up below thresholds recovers after configured successes. Configuration revision changes reset streak scope. Unsupported breaks pending failure/recovery streaks but neither opens nor resolves an existing alert.",
+    "availability": "Missing metrics are null/unsupported, never synthetic0. Host uptime is OS uptime, separate from Node process lifetime. ICMP permission denial is unsupported with capability permission_denied, not 100% packet loss. TCP failure rate is never labelled packet loss.",
+    "backward_compatibility": "New endpoints isolated; old machine/status shape intact, old Node displayed unsupported. New Node encountering missing endpoint continues proxy services and old heartbeat. No default remote targets and no additional listening port.",
+    "privacy": "Process names, counts, CPU/RSS/PID only; never command line/environment/credentials/HTTP body. Fixed safe error_code categories.",
+    "report_validation": "Empty report rejects422; disabled config rejects reports. Non-ICMP loss/sent/received=null; non-HTTP http_status=null. ICMP statistics all null or sent>=1, sent<=configured packet_count, received<=sent, loss matches counts within0.01. Unsupported status has all measurement fields null. permission_denied/unsupported error_code requires unsupported status. Host used<=total, processes restricted to own xboard-node and configured unique names; fixed safe sections/error categories.",
+    "process_cpu": "Process CPU is aggregate with one core=100%; can exceed100. Missing processes only when an authorized complete scan can establish absence; partial/denied scan gives unknown."
+  }
+}

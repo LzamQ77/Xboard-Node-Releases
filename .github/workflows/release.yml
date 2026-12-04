@@ -1,0 +1,50 @@
+name: Publish Linux release
+
+on:
+  push:
+    tags: ['v*-lzamq.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'LzamQ77/Xboard-Node-Releases'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: '1.26.10'
+          cache: false
+      - name: Check installer and release version
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-lzamq\.[0-9]+$ ]]
+          grep -Fx "DEFAULT_RELEASE_VERSION=\"$GITHUB_REF_NAME\"" install.sh
+          bash tests/install-release.sh
+      - name: Build binaries and corresponding source
+        run: |
+          python3 scripts/build-public-release.py "$RUNNER_TEMP/release" --tag "$GITHUB_REF_NAME"
+          cd "$RUNNER_TEMP/release"
+          sha256sum --check --strict SHA256SUMS
+      - name: Publish verified tag assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/release"
+          files=(install.sh SHA256SUMS corresponding-source.tar.gz)
+          for arch in amd64 arm64; do
+            files+=("xboard-node-linux-$arch" "xbctl-linux-$arch")
+          done
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --latest --title "Xboard Node $GITHUB_REF_NAME" \
+            --notes "Ubuntu / Linux amd64 and arm64. See the installation instructions in the repository README. The matching source, dependency licenses, and offline build instructions are in corresponding-source.tar.gz."

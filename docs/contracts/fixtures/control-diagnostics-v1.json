@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "valid": [
+    {
+      "name": "empty-machine",
+      "definition": "Envelope",
+      "value": {
+        "schema_version": 1,
+        "instance_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "sampled_at": 1800000000,
+        "control": {
+          "http": {
+            "scope": "control_api",
+            "last_success_at": null,
+            "last_failure_at": null,
+            "last_error_code": null,
+            "last_status": null,
+            "successes": 0,
+            "failures": 0
+          },
+          "ws": {
+            "enabled": false,
+            "connected": false,
+            "authenticated_at": null,
+            "last_received_at": null,
+            "last_pong_sent_at": null,
+            "last_closed_at": null,
+            "last_close_code": null,
+            "last_error_code": null,
+            "reconnect_attempts": 0,
+            "next_retry_at": null
+          },
+          "rest_fallback": {
+            "active": true,
+            "reason": "ws_disabled"
+          }
+        },
+        "config_receipts": []
+      }
+    },
+    {
+      "name": "applied-receipt",
+      "definition": "Receipt",
+      "value": {
+        "node_id": 1,
+        "state": "applied",
+        "received_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "applied_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "received_at": 1799999990,
+        "validated_at": 1799999991,
+        "applied_at": 1799999992,
+        "failed_at": null,
+        "error_code": null,
+        "kernel_running": true,
+        "user_count": 1
+      }
+    },
+    {
+      "name": "old-node",
+      "definition": "MachineProjection",
+      "value": {
+        "support": "unsupported",
+        "freshness": "unknown",
+        "received_at": null,
+        "snapshot": null
+      }
+    },
+    {
+      "name": "standalone",
+      "definition": "ConfigReceiptProjection",
+      "value": {
+        "support": "unsupported",
+        "freshness": "unknown",
+        "status": "unsupported",
+        "desired_revision": null,
+        "received_at": null,
+        "receipt": null
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "unknown-raw-error",
+      "definition": "Receipt",
+      "value": {
+        "node_id": 1,
+        "state": "applied",
+        "received_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "applied_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "received_at": 1799999990,
+        "validated_at": 1799999991,
+        "applied_at": 1799999992,
+        "failed_at": null,
+        "error_code": "secret raw error",
+        "kernel_running": true,
+        "user_count": 1
+      }
+    },
+    {
+      "name": "unsupported-schema",
+      "definition": "Envelope",
+      "value": {
+        "schema_version": 2,
+        "instance_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "sampled_at": 1800000000,
+        "control": {
+          "http": {
+            "scope": "control_api",
+            "last_success_at": null,
+            "last_failure_at": null,
+            "last_error_code": null,
+            "last_status": null,
+            "successes": 0,
+            "failures": 0
+          },
+          "ws": {
+            "enabled": false,
+            "connected": false,
+            "authenticated_at": null,
+            "last_received_at": null,
+            "last_pong_sent_at": null,
+            "last_closed_at": null,
+            "last_close_code": null,
+            "last_error_code": null,
+            "reconnect_attempts": 0,
+            "next_retry_at": null
+          },
+          "rest_fallback": {
+            "active": true,
+            "reason": "ws_disabled"
+          }
+        },
+        "config_receipts": []
+      }
+    },
+    {
+      "name": "unsafe-counter",
+      "definition": "Envelope",
+      "value": {
+        "schema_version": 1,
+        "instance_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 9007199254740992,
+        "sampled_at": 1800000000,
+        "control": {
+          "http": {
+            "scope": "control_api",
+            "last_success_at": null,
+            "last_failure_at": null,
+            "last_error_code": null,
+            "last_status": null,
+            "successes": 0,
+            "failures": 0
+          },
+          "ws": {
+            "enabled": false,
+            "connected": false,
+            "authenticated_at": null,
+            "last_received_at": null,
+            "last_pong_sent_at": null,
+            "last_closed_at": null,
+            "last_close_code": null,
+            "last_error_code": null,
+            "reconnect_attempts": 0,
+            "next_retry_at": null
+          },
+          "rest_fallback": {
+            "active": true,
+            "reason": "ws_disabled"
+          }
+        },
+        "config_receipts": []
+      }
+    },
+    {
+      "name": "raw-url",
+      "definition": "Envelope",
+      "value": {
+        "schema_version": 1,
+        "instance_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sequence": 1,
+        "sampled_at": 1800000000,
+        "control": {
+          "http": {
+            "scope": "control_api",
+            "last_success_at": null,
+            "last_failure_at": null,
+            "last_error_code": null,
+            "last_status": null,
+            "successes": 0,
+            "failures": 0
+          },
+          "ws": {
+            "enabled": false,
+            "connected": false,
+            "authenticated_at": null,
+            "last_received_at": null,
+            "last_pong_sent_at": null,
+            "last_closed_at": null,
+            "last_close_code": null,
+            "last_error_code": null,
+            "reconnect_attempts": 0,
+            "next_retry_at": null
+          },
+          "rest_fallback": {
+            "active": true,
+            "reason": "ws_disabled"
+          }
+        },
+        "config_receipts": [],
+        "url": "https://private.invalid/secret"
+      }
+    }
+  ]
+}

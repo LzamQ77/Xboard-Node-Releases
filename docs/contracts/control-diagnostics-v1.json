@@ -1,0 +1,492 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xboard.local/contracts/control-diagnostics-v1.json",
+  "title": "Control diagnostics and configuration receipts v1",
+  "schema_version": 1,
+  "$defs": {
+    "HttpDiagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "last_success_at",
+        "last_failure_at",
+        "last_error_code",
+        "last_status",
+        "successes",
+        "failures"
+      ],
+      "properties": {
+        "scope": {
+          "const": "control_api"
+        },
+        "last_success_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "last_failure_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "last_error_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "dns_error",
+            "tls_error",
+            "timeout",
+            "connection_refused",
+            "network_error",
+            "authentication_failed",
+            "http_error",
+            "invalid_response",
+            "canceled",
+            "unknown"
+          ]
+        },
+        "last_status": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 100,
+          "maximum": 599
+        },
+        "successes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "failures": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "WsDiagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "connected",
+        "authenticated_at",
+        "last_received_at",
+        "last_pong_sent_at",
+        "last_closed_at",
+        "last_close_code",
+        "last_error_code",
+        "reconnect_attempts",
+        "next_retry_at"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "authenticated_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "last_received_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "last_pong_sent_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "last_closed_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "last_close_code": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1000,
+          "maximum": 4999
+        },
+        "last_error_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "dns_error",
+            "tls_error",
+            "timeout",
+            "connection_refused",
+            "network_error",
+            "authentication_failed",
+            "protocol_error",
+            "read_error",
+            "write_error",
+            "remote_closed",
+            "canceled",
+            "unknown"
+          ]
+        },
+        "reconnect_attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "next_retry_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "RestFallback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "active",
+        "reason"
+      ],
+      "properties": {
+        "active": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "ws_disabled",
+            "ws_disconnected",
+            "ws_unavailable"
+          ]
+        }
+      }
+    },
+    "Control": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "http",
+        "ws",
+        "rest_fallback"
+      ],
+      "properties": {
+        "http": {
+          "$ref": "#/$defs/HttpDiagnostics"
+        },
+        "ws": {
+          "$ref": "#/$defs/WsDiagnostics"
+        },
+        "rest_fallback": {
+          "$ref": "#/$defs/RestFallback"
+        }
+      }
+    },
+    "Receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "state",
+        "received_revision",
+        "applied_revision",
+        "received_at",
+        "validated_at",
+        "applied_at",
+        "failed_at",
+        "error_code",
+        "kernel_running",
+        "user_count"
+      ],
+      "properties": {
+        "node_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "unknown",
+            "received",
+            "validated",
+            "applied",
+            "failed"
+          ]
+        },
+        "received_revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "applied_revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "received_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "validated_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "applied_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "failed_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "error_code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            null,
+            "invalid_config",
+            "unsupported_protocol",
+            "certificate_error",
+            "kernel_start_failed",
+            "kernel_reload_failed",
+            "apply_failed",
+            "unknown"
+          ]
+        },
+        "kernel_running": {
+          "type": "boolean"
+        },
+        "user_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "Envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "instance_id",
+        "sequence",
+        "sampled_at",
+        "control",
+        "config_receipts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "instance_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sampled_at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "control": {
+          "$ref": "#/$defs/Control"
+        },
+        "config_receipts": {
+          "type": "array",
+          "maxItems": 1024,
+          "items": {
+            "$ref": "#/$defs/Receipt"
+          }
+        }
+      }
+    },
+    "MachineProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "support",
+        "freshness",
+        "received_at",
+        "snapshot"
+      ],
+      "properties": {
+        "support": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "unsupported"
+          ]
+        },
+        "freshness": {
+          "type": "string",
+          "enum": [
+            "fresh",
+            "stale",
+            "unknown"
+          ]
+        },
+        "received_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "snapshot": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Envelope"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ConfigReceiptProjection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "support",
+        "freshness",
+        "status",
+        "desired_revision",
+        "received_at",
+        "receipt"
+      ],
+      "properties": {
+        "support": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "unsupported"
+          ]
+        },
+        "freshness": {
+          "type": "string",
+          "enum": [
+            "fresh",
+            "stale",
+            "unknown"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "unsupported",
+            "unknown",
+            "pending",
+            "received",
+            "validated",
+            "applied",
+            "failed",
+            "idle",
+            "stale"
+          ]
+        },
+        "desired_revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "received_at": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Receipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "x-semantics": {
+    "transport": "Optional control_diagnostics on authenticated machine-mode POST /api/v2/server/machine/status only. Standalone/node-mode has no machine receipts. Invalid, replayed, clock-skewed or incorrectly assigned extensions are ignored atomically while a valid base heartbeat continues; no diagnostic received_at refresh.",
+    "freshness": "Only server received_at determines freshness; max age is max(180,3*server_push_interval). Client times are display/ordering metadata. Envelope sampled_at must be within server now +/-600 seconds.",
+    "replay": "Same-instance sequence must strictly increase. New instances retire the prior instance for one hour, at most64 retired entries; excessive turnover ignores only optional diagnostics. No unbounded history.",
+    "assignment": "Every receipt must reference a currently assigned enabled non-shadow node at ingest. Re-check at projection. Never inherit a parent receipt. Unknown or reassigned receipts cannot appear as current application success.",
+    "revision": "config_revision is opaque HMAC-SHA256(app key,versioned domain+node identity/assignment+recursively canonical exact effective config including base_config, excluding config_revision). Same REST/WS/Admin revision. User lists are excluded. Probe config revision is unrelated.",
+    "receipts": "received/validated/applied/failed describe real process-local lifecycle; cached config and ETag acceptance without users are validated, never applied. Users-only changes do not mint config revision. Latest attempt may fail while an older applied revision and kernel remain running. Null revision from old panels is not comparable success. Received/validated/applied/failed states require their respective non-null milestone time; non-null received/applied revisions require their respective time. Failed requires an error category. Applied with two non-null revisions requires them equal. Metadata-only revision changes (including base_config-only changes or HMAC key rotation) do not prove a new kernel application: remain validated unless that exact revision already has a real successful application; preserve its original applied_at.",
+    "projection": "Applied requires fresh snapshot, current desired==received_revision==applied_revision, state applied and kernel_running. Desired/applied match with no running kernel is idle. Latest received revision mismatch is pending; received/validated/failed apply only to current desired. Expired data is stale, missing capability unsupported, unavailable desired unknown. With desired==received==applied and kernel_running=false, a non-failed state projects idle, including validated; a current failed attempt remains failed. Base_config-only metadata convergence does not itself restart the kernel or mint applied_at.",
+    "privacy": "Only allowlisted enums, bounded counters, timestamps and opaque IDs/revisions. Never persist/export config, keys, tokens, raw errors, URLs, hostnames, argv, PEM or logs. No commands/restart API.",
+    "counts": "Counters are scoped to current process/effective WS client, never a rolling window. HTTP collector excludes probe endpoints. Successful actual socket write is required for last_pong_sent_at. REST fallback describes actual machine control transport only."
+  },
+  "$ref": "#/$defs/Envelope"
+}
